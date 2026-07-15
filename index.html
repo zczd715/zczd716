@@ -4,16 +4,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>邻里圈 - 身边事 · 即时知</title>
-    <!-- Leaflet + OpenStreetMap -->
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-    <!-- Supabase SDK -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.0/dist/umd/supabase.min.js"></script>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f5f7fa; overflow: hidden; }
-
-        /* ========== 加载画面 ========== */
         .loading-screen {
             position: fixed; top: 0; left: 0; width: 100%; height: 100%;
             background: linear-gradient(135deg, #1a1a2e, #16213e);
@@ -25,8 +21,6 @@
         @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
         .loading-text { color: white; font-size: 18px; font-weight: 700; }
         .loading-sub { color: #a0a8c0; font-size: 13px; margin-top: 8px; }
-
-        /* ========== 顶部导航 ========== */
         .header {
             display: flex; align-items: center; justify-content: space-between;
             padding: 10px 20px; background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
@@ -50,20 +44,14 @@
             display: flex; align-items: center; justify-content: center; font-size: 14px; cursor: pointer;
             border: 2px solid rgba(255,255,255,0.2);
         }
-
-        /* ========== 主体布局 ========== */
         .app { display: flex; flex-direction: column; height: 100vh; }
         .main { display: flex; flex: 1; overflow: hidden; position: relative; }
-
-        /* ========== 地图区域 ========== */
         #mapContainer { flex: 1; position: relative; background: #e8f4f8; }
         .map-loading {
             position: absolute; top: 0; left: 0; width: 100%; height: 100%;
             display: flex; align-items: center; justify-content: center;
             background: #e8f4f8; z-index: 5; font-size: 14px; color: #718096;
         }
-
-        /* 地图控件 */
         .map-float-btn {
             position: absolute; z-index: 10; border: none; cursor: pointer;
             background: white; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.12);
@@ -87,8 +75,6 @@
             backdrop-filter: blur(8px); display: flex; align-items: center; gap: 8px;
         }
         .range-float select { border: none; background: transparent; font-size: 13px; color: #333; outline: none; cursor: pointer; font-weight: 600; }
-
-        /* ========== 侧边栏 ========== */
         .sidebar {
             width: 340px; background: #ffffff; border-left: 1px solid #e8ecf1;
             display: flex; flex-direction: column; transition: transform 0.3s;
@@ -101,15 +87,12 @@
         .sidebar-sub { font-size: 12px; color: #8898aa; margin-top: 4px; display: flex; align-items: center; gap: 6px; }
         .live-dot { width: 6px; height: 6px; background: #2ed573; border-radius: 50%; animation: blink 2s infinite; }
         @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
-
         .feed { flex: 1; overflow-y: auto; padding: 14px; background: #f8f9fb; }
         .feed::-webkit-scrollbar { width: 4px; }
         .feed::-webkit-scrollbar-thumb { background: #d0d8e0; border-radius: 4px; }
-
         .empty-state { text-align: center; padding: 40px 20px; color: #a0aec0; }
         .empty-state-icon { font-size: 48px; margin-bottom: 12px; }
         .empty-state-text { font-size: 14px; }
-
         .card {
             background: white; border-radius: 14px; padding: 16px; margin-bottom: 12px;
             box-shadow: 0 2px 8px rgba(0,0,0,0.04); cursor: pointer; transition: all 0.2s;
@@ -121,7 +104,6 @@
         .card-service:hover { border-color: #1e90ff; }
         .card-lost:hover { border-color: #ffa502; }
         .card-event:hover { border-color: #a55eea; }
-
         .card-header { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
         .card-tag { padding: 3px 10px; border-radius: 12px; font-size: 11px; font-weight: 700; color: white; }
         .tag-safety { background: linear-gradient(135deg, #ff4757, #ff6b81); }
@@ -135,12 +117,7 @@
         .card-images { display: flex; gap: 6px; margin-top: 10px; }
         .card-img-thumb { width: 60px; height: 60px; border-radius: 8px; object-fit: cover; background: #f0f2f5; }
         .card-footer { display: flex; gap: 14px; margin-top: 12px; font-size: 12px; color: #a0aec0; }
-        .card-hot { color: #ff4757; font-weight: 600; }
-        .card-done { color: #1e90ff; font-weight: 600; }
-        .card-pin { color: #a55eea; font-weight: 600; }
         .feed-end { text-align: center; padding: 16px; color: #a0aec0; font-size: 12px; }
-
-        /* ========== 弹窗通用 ========== */
         .modal {
             display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
             background: rgba(0,0,0,0.45); z-index: 10000; align-items: center; justify-content: center;
@@ -167,8 +144,6 @@
         }
         .modal-close:hover { background: #f0f2f5; color: #555; }
         .modal-body { padding: 24px; }
-
-        /* ========== 登录/注册弹窗 ========== */
         .auth-tabs { display: flex; gap: 0; margin-bottom: 24px; background: #f0f2f5; border-radius: 12px; padding: 4px; }
         .auth-tab { flex: 1; padding: 10px; text-align: center; border-radius: 10px; font-size: 14px; font-weight: 600; cursor: pointer; border: none; background: transparent; color: #718096; transition: all 0.2s; }
         .auth-tab.active { background: white; color: #1a1a2e; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
@@ -189,8 +164,6 @@
         .form-btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
         .form-error { color: #ff4757; font-size: 13px; margin-top: 8px; }
         .form-hint { color: #a0aec0; font-size: 12px; margin-top: 8px; text-align: center; }
-
-        /* ========== 发布弹窗 ========== */
         .type-selector { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 4px; }
         .type-option {
             padding: 8px 14px; border-radius: 20px; font-size: 13px; cursor: pointer;
@@ -203,7 +176,6 @@
         .type-option.trade.active { background: linear-gradient(135deg, #2ed573, #7bed9f); }
         .type-option.service.active { background: linear-gradient(135deg, #1e90ff, #70a1ff); }
         .type-option.event.active { background: linear-gradient(135deg, #a55eea, #cf6af5); }
-
         .upload-area {
             border: 2px dashed #e2e8f0; border-radius: 12px; padding: 24px;
             text-align: center; color: #a0aec0; cursor: pointer; transition: all 0.2s;
@@ -215,7 +187,6 @@
         .upload-hint { font-size: 12px; color: #cbd5e0; margin-top: 4px; }
         .upload-preview { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
         .upload-preview img { width: 80px; height: 80px; border-radius: 10px; object-fit: cover; border: 2px solid #e2e8f0; }
-
         .location-box {
             display: flex; align-items: center; gap: 10px; padding: 12px 16px;
             background: #f0f5ff; border-radius: 12px; border: 1.5px solid #d0e0ff;
@@ -223,7 +194,6 @@
         .location-text { font-size: 14px; color: #2d3748; font-weight: 500; flex: 1; }
         .location-status { font-size: 12px; color: #667eea; font-weight: 600; }
         .location-status.error { color: #ff4757; }
-
         .form-actions { display: flex; gap: 12px; }
         .btn { flex: 1; padding: 14px; border-radius: 12px; font-size: 14px; cursor: pointer; font-weight: 600; transition: all 0.2s; border: none; }
         .btn-cancel { border: 1.5px solid #e2e8f0; background: white; color: #718096; }
@@ -231,8 +201,6 @@
         .btn-submit { background: linear-gradient(135deg, #667eea, #764ba2); color: white; box-shadow: 0 4px 15px rgba(102,126,234,0.35); }
         .btn-submit:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(102,126,234,0.45); }
         .btn-submit:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
-
-        /* ========== 详情弹窗 ========== */
         .detail-author { display: flex; align-items: center; gap: 14px; margin-bottom: 20px; }
         .detail-avatar { width: 48px; height: 48px; background: linear-gradient(135deg, #f0f2f5, #e2e8f0); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 22px; }
         .detail-name { font-weight: 700; color: #2d3748; font-size: 15px; }
@@ -257,8 +225,6 @@
         .comment-name { font-size: 14px; color: #2d3748; font-weight: 600; }
         .comment-time { font-size: 11px; color: #a0aec0; }
         .comment-text { font-size: 14px; color: #4a5568; line-height: 1.6; margin-top: 4px; }
-
-        /* ========== Toast 提示 ========== */
         .toast {
             position: fixed; top: 20px; left: 50%; transform: translateX(-50%) translateY(-100px);
             background: #1a1a2e; color: white; padding: 12px 24px; border-radius: 12px;
@@ -268,8 +234,6 @@
         .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
         .toast.success { background: linear-gradient(135deg, #2ed573, #7bed9f); }
         .toast.error { background: linear-gradient(135deg, #ff4757, #ff6b81); }
-
-        /* ========== 响应式 ========== */
         @media (max-width: 768px) {
             .sidebar { position: absolute; right: 0; top: 0; height: 100%; z-index: 8; transform: translateX(100%); }
             .sidebar.open { transform: translateX(0); }
@@ -285,20 +249,13 @@
     </style>
 </head>
 <body>
-
-<!-- ========== 加载画面 ========== -->
 <div class="loading-screen" id="loadingScreen">
     <div class="loading-logo">🗺️</div>
     <div class="loading-text">邻里圈</div>
     <div class="loading-sub">正在加载地图...</div>
 </div>
-
-<!-- ========== Toast ========== -->
 <div class="toast" id="toast"></div>
-
-<!-- ========== 主应用 ========== -->
 <div class="app">
-    <!-- 顶部导航 -->
     <div class="header">
         <div class="header-left">
             <div class="logo">🗺️</div>
@@ -313,10 +270,7 @@
             <div class="user-avatar" id="userAvatar" style="display:none;" onclick="showUserMenu()">👤</div>
         </div>
     </div>
-
-    <!-- 主体 -->
     <div class="main">
-        <!-- 地图 -->
         <div id="mapContainer">
             <div class="map-loading" id="mapLoading">正在加载地图...</div>
             <div class="range-float">
@@ -326,16 +280,16 @@
                     <option value="3" selected>附近 3km</option>
                     <option value="5">附近 5km</option>
                     <option value="10">附近 10km</option>
+                    <option value="50">附近 50km</option>
+                    <option value="99999">显示全部</option>
                 </select>
             </div>
-            <button class="publish-float-btn" id="publishFloatBtn" onclick="openPublishModal()">
+            <button class="publish-float-btn" id="publishFloatBtn" onclick="openPublishModal()" style="top: auto; bottom: 80px; left: 16px; right: auto; z-index: 1000;">
                 <span style="font-size: 20px; font-weight: 300;">+</span> 发布事件
             </button>
             <button class="map-float-btn locate-btn" onclick="locateUser()" title="定位到我的位置">📍</button>
             <button class="menu-toggle" onclick="toggleSidebar()">📋</button>
         </div>
-
-        <!-- 侧边栏 -->
         <div class="sidebar" id="sidebar">
             <div class="sidebar-header">
                 <div class="sidebar-title">附近动态</div>
@@ -353,8 +307,6 @@
         </div>
     </div>
 </div>
-
-<!-- ========== 登录/注册弹窗 ========== -->
 <div class="modal" id="authModal" onclick="if(event.target===this)closeAuthModal()">
     <div class="modal-box">
         <div class="modal-header">
@@ -398,8 +350,6 @@
         </div>
     </div>
 </div>
-
-<!-- ========== 发布弹窗 ========== -->
 <div class="modal" id="publishModal" onclick="if(event.target===this)closePublishModal()">
     <div class="modal-box">
         <div class="modal-header">
@@ -451,8 +401,6 @@
         </div>
     </div>
 </div>
-
-<!-- ========== 详情弹窗 ========== -->
 <div class="modal" id="detailModal" onclick="if(event.target===this)closeDetailModal()">
     <div class="modal-box" style="max-width: 520px;">
         <div class="modal-header">
@@ -462,8 +410,6 @@
         <div class="modal-body" id="detailContent"></div>
     </div>
 </div>
-
-<!-- ========== 用户菜单弹窗 ========== -->
 <div class="modal" id="userMenuModal" onclick="if(event.target===this)closeUserMenu()">
     <div class="modal-box" style="max-width: 320px;">
         <div class="modal-body" style="padding: 20px;">
@@ -476,37 +422,29 @@
         </div>
     </div>
 </div>
-
 <script>
-// ═══════════════════════════════════════════════════════════════
-//  配置区 - 修改这里填入你的真实密钥
-// ═══════════════════════════════════════════════════════════════
-
 const CONFIG = {
-    // Supabase 配置
     SUPABASE_URL: 'https://nkvvfqifwptzujerrsgf.supabase.co',
     SUPABASE_KEY: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5rdnZmcWlmd3B0enVqZXJyc2dmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODQxMTA5NTcsImV4cCI6MjA5OTY4Njk1N30.gbC6df-v-V1YUiq5koWuyyMKkwUH_tcDj20wy2_0xaw',
-
-    // 高德地图Key（在 lbs.amap.com 申请 Web端 JS API）
-    // 使用 Leaflet + OpenStreetMap，无需 Key
-
-    // 存储桶名（在 Supabase Storage 中创建）
     STORAGE_BUCKET: 'event-images'
 };
-
-// ═══════════════════════════════════════════════════════════════
-//  全局状态
-// ═══════════════════════════════════════════════════════════════
-
 let supabase = null;
 let map = null;
 let userPosition = null;
 let currentUser = null;
+let currentUserProfile = null;
 let selectedType = 'safety';
 let selectedFiles = [];
 let allEvents = [];
 let markers = [];
-// 兼容 images 字段可能是 text 字符串或数组的情况
+let currentRadius = 3;
+const TYPE_CONFIG = {
+    safety:  { label: '安全事件', color: '#ff4757', tagClass: 'tag-safety',  icon: '⚠️' },
+    lost:    { label: '寻物启事', color: '#ffa502', tagClass: 'tag-lost',    icon: '🐕' },
+    trade:   { label: '闲置交易', color: '#2ed573', tagClass: 'tag-trade',   icon: '📦' },
+    service: { label: '代办服务', color: '#1e90ff', tagClass: 'tag-service', icon: '🛠️' },
+    event:   { label: '社区活动', color: '#a55eea', tagClass: 'tag-event',   icon: '🎉' }
+};
 function safeImages(images) {
     if (!images) return [];
     if (Array.isArray(images)) return images;
@@ -522,68 +460,42 @@ function safeImages(images) {
     }
     return [];
 }
-
-let currentRadius = 3;
-
-const TYPE_CONFIG = {
-    safety:  { label: '安全事件', color: '#ff4757', tagClass: 'tag-safety',  icon: '⚠️' },
-    lost:    { label: '寻物启事', color: '#ffa502', tagClass: 'tag-lost',    icon: '🐕' },
-    trade:   { label: '闲置交易', color: '#2ed573', tagClass: 'tag-trade',   icon: '📦' },
-    service: { label: '代办服务', color: '#1e90ff', tagClass: 'tag-service', icon: '🛠️' },
-    event:   { label: '社区活动', color: '#a55eea', tagClass: 'tag-event',   icon: '🎉' }
-};
-
-// ═══════════════════════════════════════════════════════════════
-//  初始化
-// ═══════════════════════════════════════════════════════════════
-
 async function init() {
-    // 检查配置
-    if (CONFIG.SUPABASE_URL.includes('你的') || CONFIG.AMAP_KEY.includes('你的')) {
+    const supabaseConfigured = CONFIG.SUPABASE_URL && !CONFIG.SUPABASE_URL.includes('你的');
+    if (!supabaseConfigured) {
         showToast('请先修改代码中的 CONFIG 配置项！', 'error');
-        document.querySelector('.loading-sub').textContent = '请配置 Supabase 和高德地图密钥';
+        document.querySelector('.loading-sub').textContent = '请配置 Supabase 密钥';
         return;
     }
-
-    // 初始化 Supabase
     supabase = window.supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_KEY);
-
-    // 检查登录状态
     await checkAuth();
-
-    // 获取定位
     await getUserLocation();
-
-    // 初始化地图
     initMap();
-
-    // 加载事件
     await loadEvents();
-
-    // 隐藏加载
     setTimeout(() => {
         document.getElementById('loadingScreen').classList.add('hidden');
     }, 500);
-
-    // 订阅实时更新
     subscribeEvents();
 }
-
-// ═══════════════════════════════════════════════════════════════
-//  认证相关
-// ═══════════════════════════════════════════════════════════════
-
 async function checkAuth() {
     const { data: { user } } = await supabase.auth.getUser();
     currentUser = user;
+    if (user) {
+        const { data: profile } = await supabase
+            .from('profiles')
+            .select('nickname')
+            .eq('id', user.id)
+            .single();
+        currentUserProfile = profile;
+    } else {
+        currentUserProfile = null;
+    }
     updateAuthUI();
 }
-
 function updateAuthUI() {
     const authBtn = document.getElementById('authBtn');
     const avatar = document.getElementById('userAvatar');
     const pubBtn = document.getElementById('publishFloatBtn');
-
     if (currentUser) {
         authBtn.style.display = 'none';
         avatar.style.display = 'flex';
@@ -594,17 +506,14 @@ function updateAuthUI() {
         pubBtn.style.display = 'none';
     }
 }
-
 function openAuthModal() {
     document.getElementById('authModal').classList.add('active');
     document.getElementById('loginError').textContent = '';
     document.getElementById('regError').textContent = '';
 }
-
 function closeAuthModal() {
     document.getElementById('authModal').classList.remove('active');
 }
-
 function switchAuthTab(tab) {
     document.getElementById('tabLogin').classList.toggle('active', tab === 'login');
     document.getElementById('tabRegister').classList.toggle('active', tab === 'register');
@@ -612,95 +521,70 @@ function switchAuthTab(tab) {
     document.getElementById('registerForm').style.display = tab === 'register' ? 'block' : 'none';
     document.getElementById('authModalTitle').textContent = tab === 'login' ? '欢迎回来' : '加入邻里圈';
 }
-
 async function handleLogin() {
     const btn = document.getElementById('loginBtn');
     const email = document.getElementById('loginEmail').value.trim();
     const password = document.getElementById('loginPassword').value;
     const errorEl = document.getElementById('loginError');
-
     if (!email || !password) { errorEl.textContent = '请填写邮箱和密码'; return; }
-
     btn.disabled = true; btn.textContent = '登录中...';
     const { data, error } = await supabase.auth.signInWithPassword({ email, password });
     btn.disabled = false; btn.textContent = '登录';
-
     if (error) { errorEl.textContent = error.message; return; }
-
     currentUser = data.user;
-    updateAuthUI();
+    await checkAuth();
     closeAuthModal();
     showToast('登录成功！', 'success');
     await loadEvents();
 }
-
 async function handleRegister() {
     const btn = document.getElementById('regBtn');
     const email = document.getElementById('regEmail').value.trim();
     const password = document.getElementById('regPassword').value;
     const nickname = document.getElementById('regNickname').value.trim();
     const errorEl = document.getElementById('regError');
-
     if (!email || !password || !nickname) { errorEl.textContent = '请填写完整信息'; return; }
     if (password.length < 6) { errorEl.textContent = '密码至少6位'; return; }
-
     btn.disabled = true; btn.textContent = '注册中...';
-
-    // 注册账号
     const { data, error } = await supabase.auth.signUp({ email, password });
     if (error) { errorEl.textContent = error.message; btn.disabled = false; btn.textContent = '注册'; return; }
-
-    // 创建用户资料
     if (data.user) {
         await supabase.from('profiles').insert({ id: data.user.id, nickname: nickname });
     }
-
     btn.disabled = false; btn.textContent = '注册';
     currentUser = data.user;
-    updateAuthUI();
+    await checkAuth();
     closeAuthModal();
     showToast('注册成功！欢迎加入邻里圈 🎉', 'success');
     await loadEvents();
 }
-
 async function handleLogout() {
     await supabase.auth.signOut();
     currentUser = null;
+    currentUserProfile = null;
     updateAuthUI();
     closeUserMenu();
     showToast('已退出登录', 'success');
 }
-
 function showUserMenu() {
     if (!currentUser) return;
     document.getElementById('menuUserEmail').textContent = currentUser.email || '用户';
     document.getElementById('userMenuModal').classList.add('active');
 }
-
 function closeUserMenu() {
     document.getElementById('userMenuModal').classList.remove('active');
 }
-
-// ═══════════════════════════════════════════════════════════════
-//  定位相关
-// ═══════════════════════════════════════════════════════════════
-
 async function getUserLocation() {
     return new Promise((resolve) => {
         if (!navigator.geolocation) {
-            // 默认北京朝阳
             userPosition = { lat: 39.9042, lng: 116.4074 };
             updateLocationDisplay('北京市朝阳区');
             resolve();
             return;
         }
-
         navigator.geolocation.getCurrentPosition(
             (pos) => {
-                userPosition = {
-                    lat: pos.coords.latitude,
-                    lng: pos.coords.longitude
-                };
+                userPosition = { lat: pos.coords.latitude, lng: pos.coords.longitude };
                 updateLocationDisplay(`${userPosition.lat.toFixed(2)}, ${userPosition.lng.toFixed(2)}`);
                 resolve();
             },
@@ -714,135 +598,101 @@ async function getUserLocation() {
         );
     });
 }
-
 function updateLocationDisplay(text) {
     document.getElementById('locationDisplay').textContent = '📍 ' + text;
 }
-
 function locateUser() {
     if (!map || !userPosition) return;
     map.setCenter([userPosition.lng, userPosition.lat]);
     map.setZoom(15);
     showToast('已定位到您的位置', 'success');
 }
-
-// ═══════════════════════════════════════════════════════════════
-//  地图相关
-// ═══════════════════════════════════════════════════════════════
-
 function initMap() {
     if (!window.L || !userPosition) {
         document.getElementById('mapLoading').textContent = '地图加载失败，请刷新重试';
         return;
     }
-
     document.getElementById('mapLoading').style.display = 'none';
-
-    // 初始化 Leaflet 地图
     map = L.map('mapContainer').setView([userPosition.lat, userPosition.lng], 14);
-
-    // 添加高德瓦片底图（无需 JS API Key，仅加载图片瓦片）
     L.tileLayer('https://webrd0{s}.is.autonavi.com/appmaptile?lang=zh_cn&size=1&scale=1&style=8&x={x}&y={y}&z={z}', {
         subdomains: ['1', '2', '3', '4'],
         attribution: '&copy; 高德地图',
         maxZoom: 19
     }).addTo(map);
-
-    // 添加用户位置标记
     const userIcon = L.divIcon({
         className: 'user-marker',
         html: '<div style="width:18px;height:18px;background:#1e90ff;border-radius:50%;border:3px solid white;box-shadow:0 0 0 5px rgba(30,144,255,0.25);"></div>',
         iconSize: [24, 24],
         iconAnchor: [12, 12]
     });
-    L.marker([userPosition.lat, userPosition.lng], { icon: userIcon }).addTo(map)
-        .bindPopup('你在这里').openPopup();
-
-    // 添加定位圆圈
+    L.marker([userPosition.lat, userPosition.lng], { icon: userIcon }).addTo(map).bindPopup('你在这里').openPopup();
     L.circle([userPosition.lat, userPosition.lng], {
-        radius: currentRadius * 1000,
-        color: '#667eea',
-        fillColor: '#667eea',
-        fillOpacity: 0.1,
-        weight: 2
+        radius: currentRadius * 1000, color: '#667eea', fillColor: '#667eea', fillOpacity: 0.1, weight: 2
     }).addTo(map);
 }
-
 function addEventMarkers(events) {
     if (!map) return;
-
-    // 清除旧标记
     markers.forEach(m => map.removeLayer(m));
     markers = [];
-
     events.forEach(event => {
         const cfg = TYPE_CONFIG[event.type] || TYPE_CONFIG.safety;
-
         const icon = L.divIcon({
             className: 'event-marker',
             html: `<div style="background:${cfg.color};color:white;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:700;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,0.2);cursor:pointer;">${cfg.icon} ${cfg.label}</div>`,
-            iconSize: [80, 30],
-            iconAnchor: [40, 30]
+            iconSize: [80, 30], iconAnchor: [40, 30]
         });
-
         const marker = L.marker([event.lat, event.lng], { icon: icon }).addTo(map);
         marker.on('click', () => openDetail(event));
         markers.push(marker);
     });
 }
-
-// ═══════════════════════════════════════════════════════════════
-//  数据加载
-// ═══════════════════════════════════════════════════════════════
-
 async function loadEvents() {
     const feed = document.getElementById('feed');
     feed.innerHTML = '<div class="empty-state"><div class="empty-state-icon">🔄</div><div class="empty-state-text">正在加载...</div></div>';
-
     const { data, error } = await supabase
         .from('events')
-        .select('*')
+        .select('*, profiles(nickname)')
         .order('created_at', { ascending: false });
-
     if (error) {
         feed.innerHTML = `<div class="empty-state"><div class="empty-state-icon">⚠️</div><div class="empty-state-text">加载失败: ${error.message}</div></div>`;
         return;
     }
-
     allEvents = data || [];
     filterAndRenderEvents();
 }
-
 function filterAndRenderEvents() {
     if (!userPosition) return;
-
-    const filtered = allEvents.filter(event => {
-        const d = getDistance(userPosition.lat, userPosition.lng, event.lat, event.lng);
-        event._distance = d;
-        return d <= currentRadius;
-    }).sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
-
+    allEvents.forEach(event => {
+        if (event.lat != null && event.lng != null && userPosition.lat != null && userPosition.lng != null) {
+            event._distance = getDistance(userPosition.lat, userPosition.lng, event.lat, event.lng);
+        } else {
+            event._distance = null;
+        }
+    });
+    const filtered = allEvents.filter(event => event._distance !== null && event._distance <= currentRadius)
+        .sort((a, b) => {
+            if (a._distance !== b._distance) return a._distance - b._distance;
+            return new Date(b.created_at) - new Date(a.created_at);
+        });
     renderFeed(filtered);
     addEventMarkers(filtered);
 }
-
 function renderFeed(events) {
     const feed = document.getElementById('feed');
-
     if (events.length === 0) {
         feed.innerHTML = '<div class="empty-state"><div class="empty-state-icon">📭</div><div class="empty-state-text">附近暂无事件<br>成为第一个发布的人吧！</div></div>';
         return;
     }
-
     feed.innerHTML = events.map(event => {
         const cfg = TYPE_CONFIG[event.type] || TYPE_CONFIG.safety;
         const timeStr = formatTime(event.created_at);
-        const distStr = event._distance ? event._distance.toFixed(1) + 'km' : '未知距离';
+        let distStr;
+        if (event._distance !== null && event._distance !== undefined && !isNaN(event._distance)) {
+            distStr = event._distance < 1 ? (event._distance * 1000).toFixed(0) + 'm' : event._distance.toFixed(1) + 'km';
+        } else { distStr = '距离未知'; }
         const imgList = safeImages(event.images);
         const imagesHtml = imgList.length > 0 
-            ? `<div class="card-images">${imgList.slice(0,3).map(url => `<img class="card-img-thumb" src="${url}" loading="lazy">`).join('')}</div>` 
-            : '';
-
+            ? `<div class="card-images">${imgList.slice(0,3).map(url => `<img class="card-img-thumb" src="${url}" loading="lazy">`).join('')}</div>` : '';
         return `
             <div class="card card-${event.type}" onclick='openDetailById("${event.id}")'>
                 <div class="card-header">
@@ -856,26 +706,23 @@ function renderFeed(events) {
                     <span>👁 ${event.view_count || 0}</span>
                     <span>💬 ${event.comment_count || 0}</span>
                 </div>
-            </div>
-        `;
+            </div>`;
     }).join('') + '<div class="feed-end">已经到底了 👇</div>';
 }
-
 function openDetailById(id) {
     const event = allEvents.find(e => e.id === id);
     if (event) openDetail(event);
 }
-
 function openDetail(event) {
     const cfg = TYPE_CONFIG[event.type] || TYPE_CONFIG.safety;
     const timeStr = formatTime(event.created_at);
-    const distStr = event._distance ? event._distance.toFixed(1) + 'km' : '未知距离';
-
+    let distStr;
+    if (event._distance !== null && event._distance !== undefined && !isNaN(event._distance)) {
+        distStr = event._distance < 1 ? (event._distance * 1000).toFixed(0) + 'm' : event._distance.toFixed(1) + 'km';
+    } else { distStr = '距离未知'; }
     const imgList = safeImages(event.images);
     const imagesHtml = imgList.length > 0
-        ? `<div class="detail-images">${imgList.map(url => `<img src="${url}" onclick="window.open('${url}')">`).join('')}</div>`
-        : '';
-
+        ? `<div class="detail-images">${imgList.map(url => `<img src="${url}" onclick="window.open('${url}')">`).join('')}</div>` : '';
     document.getElementById('detailContent').innerHTML = `
         <div class="detail-author">
             <div class="detail-avatar">👤</div>
@@ -886,7 +733,8 @@ function openDetail(event) {
             <span class="detail-tag" style="background:${cfg.color};">${cfg.label}</span>
         </div>
         <div class="detail-title">${cfg.icon} ${escapeHtml(event.title)}</div>
-        <div class="detail-content">${escapeHtml(event.content || '').replace(/\n/g, '<br>')}</div>
+        <div class="detail-content">${escapeHtml(event.content || '').replace(/
+/g, '<br>')}</div>
         ${imagesHtml}
         <div class="detail-location">
             <span style="font-size:20px;">📍</span>
@@ -900,255 +748,209 @@ function openDetail(event) {
         </div>
         <div class="detail-comments">
             <div class="detail-comments-title">评论区</div>
-            <div class="comment">
-                <div class="comment-avatar hot">热</div>
-                <div style="flex:1;">
-                    <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
-                        <span class="comment-name">热心市民</span>
-                        <span class="comment-time">刚刚</span>
-                    </div>
-                    <div class="comment-text">这个功能还在开发中，敬请期待！</div>
-                </div>
+            <div id="commentsList-${event.id}"></div>
+            <div style="display:flex;gap:10px;margin-top:16px;align-items:flex-start;">
+                <input type="text" id="commentInput-${event.id}" class="form-input" 
+                    placeholder="${currentUser ? '说点什么...' : '登录后才可以评论哦'}" 
+                    style="flex:1;" ${currentUser ? '' : 'disabled'}>
+                <button class="btn btn-submit" id="commentBtn-${event.id}" 
+                    onclick="submitComment('${event.id}')" 
+                    style="width:auto;padding:12px 24px;flex:none;" ${currentUser ? '' : 'disabled'}>发送</button>
             </div>
-        </div>
-    `;
-
+        </div>`;
     document.getElementById('detailModal').classList.add('active');
-
-    // 增加浏览量
-    supabase.from('events').update({ view_count: (event.view_count || 0) + 1 }).eq('id', event.id).then();
+    loadComments(event.id);
+    supabase.from('events').update({ view_count: (event.view_count || 0) + 1 }).eq('id', event.id).then(({ error }) => {
+        if (!error) event.view_count = (event.view_count || 0) + 1;
+    });
 }
-
 function closeDetailModal() {
     document.getElementById('detailModal').classList.remove('active');
 }
-
 function navigateTo(lat, lng) {
     window.open(`https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`);
 }
-
+async function loadComments(eventId) {
+    const listEl = document.getElementById(`commentsList-${eventId}`);
+    if (!listEl) return;
+    listEl.innerHTML = '<div style="text-align:center;padding:16px;color:#a0aec0;font-size:13px;">加载评论中...</div>';
+    const { data, error } = await supabase
+        .from('comments')
+        .select('*, profiles(nickname)')
+        .eq('event_id', eventId)
+        .order('created_at', { ascending: true });
+    if (error) {
+        listEl.innerHTML = `<div style="text-align:center;padding:16px;color:#ff4757;font-size:13px;">评论加载失败</div>`;
+        console.error('加载评论失败:', error);
+        return;
+    }
+    if (!data || data.length === 0) {
+        listEl.innerHTML = '<div style="text-align:center;padding:16px;color:#a0aec0;font-size:13px;">暂无评论，来说两句吧~</div>';
+        return;
+    }
+    listEl.innerHTML = data.map(c => `
+        <div class="comment" style="margin-bottom:14px;">
+            <div class="comment-avatar normal" style="background:linear-gradient(135deg, #667eea, #764ba2);color:white;font-weight:700;">
+                ${escapeHtml((c.profiles?.nickname || '用户').charAt(0))}
+            </div>
+            <div style="flex:1;">
+                <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
+                    <span class="comment-name">${escapeHtml(c.profiles?.nickname || '匿名用户')}</span>
+                    <span class="comment-time">${formatTime(c.created_at)}</span>
+                </div>
+                <div class="comment-text">${escapeHtml(c.content)}</div>
+            </div>
+        </div>`).join('');
+}
+async function submitComment(eventId) {
+    const input = document.getElementById(`commentInput-${eventId}`);
+    const btn = document.getElementById(`commentBtn-${eventId}`);
+    if (!input || !btn) return;
+    const content = input.value.trim();
+    if (!content) { showToast('请输入评论内容', 'error'); return; }
+    if (!currentUser) { showToast('请先登录再评论', 'error'); openAuthModal(); return; }
+    btn.disabled = true; btn.textContent = '发送中...';
+    const { error } = await supabase.from('comments').insert({
+        event_id: eventId, user_id: currentUser.id, content: content
+    });
+    btn.disabled = false; btn.textContent = '发送';
+    if (error) { showToast('评论失败: ' + error.message, 'error'); console.error('评论失败:', error); return; }
+    input.value = ''; showToast('评论成功！', 'success');
+    const listEl = document.getElementById(`commentsList-${eventId}`);
+    const nickname = currentUserProfile?.nickname || '匿名用户';
+    const tempHtml = `
+        <div class="comment" style="margin-bottom:14px;">
+            <div class="comment-avatar normal" style="background:linear-gradient(135deg, #667eea, #764ba2);color:white;font-weight:700;">
+                ${escapeHtml(nickname.charAt(0))}
+            </div>
+            <div style="flex:1;">
+                <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
+                    <span class="comment-name">${escapeHtml(nickname)}</span>
+                    <span class="comment-time">刚刚</span>
+                </div>
+                <div class="comment-text">${escapeHtml(content)}</div>
+            </div>
+        </div>`;
+    if (listEl.innerHTML.includes('暂无评论') || listEl.innerHTML.includes('加载评论中')) {
+        listEl.innerHTML = tempHtml;
+    } else { listEl.insertAdjacentHTML('beforeend', tempHtml); }
+    await loadComments(eventId);
+    const event = allEvents.find(e => e.id === eventId);
+    if (event) {
+        event.comment_count = (event.comment_count || 0) + 1;
+        const commentBtn = document.querySelector('.detail-action-btn:nth-child(2)');
+        if (commentBtn) commentBtn.textContent = `💬 ${event.comment_count} 评论`;
+        filterAndRenderEvents();
+    }
+}
 function shareEvent(id) {
     const url = window.location.href + '?event=' + id;
-    if (navigator.share) {
-        navigator.share({ title: '邻里圈 - 附近事件', url: url });
-    } else {
-        navigator.clipboard.writeText(url);
-        showToast('链接已复制到剪贴板', 'success');
-    }
+    if (navigator.share) { navigator.share({ title: '邻里圈 - 附近事件', url: url }); }
+    else { navigator.clipboard.writeText(url); showToast('链接已复制到剪贴板', 'success'); }
 }
-
 function onRangeChange() {
-    currentRadius = parseInt(document.getElementById('rangeSelect').value);
-    document.getElementById('feedSubText').textContent = `半径 ${currentRadius}km 内 · 实时更新`;
-
-    // 更新地图圆圈
+    let val = parseFloat(document.getElementById('rangeSelect').value);
+    if (isNaN(val) || val <= 0) val = 3;
+    if (val > 1500) val = 1500;
+    currentRadius = val;
+    document.getElementById('feedSubText').textContent = `半径 ${val}km 内 · 实时更新`;
     if (map && userPosition) {
-        map.clearMap();
-        initMap(); // 重新初始化以更新圆圈
+        map.eachLayer(function(layer) { if (layer instanceof L.Circle && !(layer instanceof L.CircleMarker)) map.removeLayer(layer); });
+        L.circle([userPosition.lat, userPosition.lng], { radius: currentRadius * 1000, color: '#667eea', fillColor: '#667eea', fillOpacity: 0.1, weight: 2 }).addTo(map);
+        const zoom = radiusToZoom(currentRadius);
+        map.setView([userPosition.lat, userPosition.lng], zoom, { animate: true, duration: 0.5 });
     }
-
     filterAndRenderEvents();
 }
-
+function radiusToZoom(radiusKm) {
+    if (radiusKm <= 0.5) return 16; if (radiusKm <= 1) return 15; if (radiusKm <= 2) return 14; if (radiusKm <= 3) return 13;
+    if (radiusKm <= 5) return 12; if (radiusKm <= 10) return 11; if (radiusKm <= 20) return 10; if (radiusKm <= 50) return 9;
+    if (radiusKm <= 100) return 8; if (radiusKm <= 300) return 7; if (radiusKm <= 800) return 6; return 5;
+}
 function subscribeEvents() {
     if (!supabase) return;
-
     supabase.channel('events-channel')
         .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'events' }, payload => {
-            showToast('附近有新事件发布！', 'success');
-            allEvents.unshift(payload.new);
-            filterAndRenderEvents();
-        })
-        .subscribe();
+            showToast('附近有新事件发布！', 'success'); allEvents.unshift(payload.new); filterAndRenderEvents();
+        }).subscribe();
 }
-
-// ═══════════════════════════════════════════════════════════════
-//  发布相关
-// ═══════════════════════════════════════════════════════════════
-
 function openPublishModal() {
-    if (!currentUser) {
-        showToast('请先登录', 'error');
-        openAuthModal();
-        return;
-    }
-
-    // 重置表单
-    selectedType = 'safety';
-    selectedFiles = [];
+    if (!currentUser) { showToast('请先登录', 'error'); openAuthModal(); return; }
+    selectedType = 'safety'; selectedFiles = [];
     document.querySelectorAll('.type-option').forEach(btn => btn.classList.remove('active'));
     document.querySelector('.type-option.safety').classList.add('active');
-    document.getElementById('pubTitle').value = '';
-    document.getElementById('pubContent').value = '';
-    document.getElementById('uploadPreview').innerHTML = '';
-    document.getElementById('uploadArea').classList.remove('has-files');
+    document.getElementById('pubTitle').value = ''; document.getElementById('pubContent').value = '';
+    document.getElementById('uploadPreview').innerHTML = ''; document.getElementById('uploadArea').classList.remove('has-files');
     document.getElementById('pubError').textContent = '';
-
-    // 更新位置显示
     if (userPosition) {
         document.getElementById('pubLocationText').textContent = `${userPosition.lat.toFixed(4)}, ${userPosition.lng.toFixed(4)}`;
-        document.getElementById('pubLocationStatus').textContent = '已定位';
-        document.getElementById('pubLocationStatus').classList.remove('error');
+        document.getElementById('pubLocationStatus').textContent = '已定位'; document.getElementById('pubLocationStatus').classList.remove('error');
     } else {
         document.getElementById('pubLocationText').textContent = '定位失败';
-        document.getElementById('pubLocationStatus').textContent = '请允许定位权限';
-        document.getElementById('pubLocationStatus').classList.add('error');
+        document.getElementById('pubLocationStatus').textContent = '请允许定位权限'; document.getElementById('pubLocationStatus').classList.add('error');
     }
-
     document.getElementById('publishModal').classList.add('active');
 }
-
-function closePublishModal() {
-    document.getElementById('publishModal').classList.remove('active');
-}
-
-function selectType(el, type) {
-    document.querySelectorAll('.type-option').forEach(btn => btn.classList.remove('active'));
-    el.classList.add('active');
-    selectedType = type;
-}
-
+function closePublishModal() { document.getElementById('publishModal').classList.remove('active'); }
+function selectType(el, type) { document.querySelectorAll('.type-option').forEach(btn => btn.classList.remove('active')); el.classList.add('active'); selectedType = type; }
 function handleFileSelect(event) {
     const files = Array.from(event.target.files);
-    if (files.length + selectedFiles.length > 6) {
-        showToast('最多上传6张图片', 'error');
-        return;
-    }
-
-    selectedFiles = selectedFiles.concat(files);
-    renderFilePreview();
+    if (files.length + selectedFiles.length > 6) { showToast('最多上传6张图片', 'error'); return; }
+    selectedFiles = selectedFiles.concat(files); renderFilePreview();
 }
-
 function renderFilePreview() {
-    const preview = document.getElementById('uploadPreview');
-    const area = document.getElementById('uploadArea');
-
-    if (selectedFiles.length > 0) {
-        area.classList.add('has-files');
-        area.querySelector('.upload-text').textContent = `已选择 ${selectedFiles.length} 张图片`;
-    }
-
+    const preview = document.getElementById('uploadPreview'); const area = document.getElementById('uploadArea');
+    if (selectedFiles.length > 0) { area.classList.add('has-files'); area.querySelector('.upload-text').textContent = `已选择 ${selectedFiles.length} 张图片`; }
     preview.innerHTML = selectedFiles.map((file, i) => `
-        <div style="position:relative;">
-            <img src="${URL.createObjectURL(file)}">
+        <div style="position:relative;"><img src="${URL.createObjectURL(file)}">
             <button onclick="removeFile(${i})" style="position:absolute;top:-6px;right:-6px;width:20px;height:20px;background:#ff4757;color:white;border:none;border-radius:50%;cursor:pointer;font-size:12px;display:flex;align-items:center;justify-content:center;">×</button>
-        </div>
-    `).join('');
+        </div>`).join('');
 }
-
 function removeFile(index) {
-    selectedFiles.splice(index, 1);
-    renderFilePreview();
-    if (selectedFiles.length === 0) {
-        document.getElementById('uploadArea').classList.remove('has-files');
-        document.getElementById('uploadArea').querySelector('.upload-text').textContent = '点击上传图片';
-    }
+    selectedFiles.splice(index, 1); renderFilePreview();
+    if (selectedFiles.length === 0) { document.getElementById('uploadArea').classList.remove('has-files'); document.getElementById('uploadArea').querySelector('.upload-text').textContent = '点击上传图片'; }
 }
-
 async function handlePublish() {
-    const btn = document.getElementById('pubSubmitBtn');
-    const title = document.getElementById('pubTitle').value.trim();
-    const content = document.getElementById('pubContent').value.trim();
-    const errorEl = document.getElementById('pubError');
-
+    const btn = document.getElementById('pubSubmitBtn'); const title = document.getElementById('pubTitle').value.trim();
+    const content = document.getElementById('pubContent').value.trim(); const errorEl = document.getElementById('pubError');
     if (!title) { errorEl.textContent = '请填写标题'; return; }
     if (!userPosition) { errorEl.textContent = '无法获取位置，请检查定位权限'; return; }
-
     btn.disabled = true; btn.textContent = '发布中...';
-
     try {
-        // 1. 上传图片
         const imageUrls = [];
         for (let file of selectedFiles) {
             const fileName = `${currentUser.id}/${Date.now()}_${Math.random().toString(36).slice(2)}.${file.name.split('.').pop()}`;
-            const { error: upError } = await supabase.storage
-                .from(CONFIG.STORAGE_BUCKET)
-                .upload(fileName, file, { contentType: file.type });
-
+            const { error: upError } = await supabase.storage.from(CONFIG.STORAGE_BUCKET).upload(fileName, file, { contentType: file.type });
             if (upError) throw new Error('图片上传失败: ' + upError.message);
-
-            const { data: { publicUrl } } = supabase.storage
-                .from(CONFIG.STORAGE_BUCKET)
-                .getPublicUrl(fileName);
-
+            const { data: { publicUrl } } = supabase.storage.from(CONFIG.STORAGE_BUCKET).getPublicUrl(fileName);
             imageUrls.push(publicUrl);
         }
-
-        // 2. 写入数据库
         const { error: dbError } = await supabase.from('events').insert({
-            user_id: currentUser.id,
-            type: selectedType,
-            title: title,
-            content: content,
-            images: JSON.stringify(imageUrls), // 兼容 text 类型，存 JSON 字符串
-            lat: userPosition.lat,
-            lng: userPosition.lng,
-            address: '当前位置附近',
-            view_count: 0,
-            comment_count: 0
+            user_id: currentUser.id, type: selectedType, title: title, content: content,
+            images: JSON.stringify(imageUrls), lat: userPosition.lat, lng: userPosition.lng,
+            address: '当前位置附近', view_count: 0, comment_count: 0
         });
-
         if (dbError) throw new Error(dbError.message);
-
-        closePublishModal();
-        showToast('发布成功！', 'success');
-        await loadEvents();
-
-    } catch (err) {
-        errorEl.textContent = err.message;
-    } finally {
-        btn.disabled = false; btn.textContent = '发布';
-    }
+        closePublishModal(); showToast('发布成功！', 'success'); await loadEvents();
+    } catch (err) { errorEl.textContent = err.message; }
+    finally { btn.disabled = false; btn.textContent = '发布'; }
 }
-
-// ═══════════════════════════════════════════════════════════════
-//  工具函数
-// ═══════════════════════════════════════════════════════════════
-
 function getDistance(lat1, lng1, lat2, lng2) {
-    const R = 6371;
-    const dLat = (lat2 - lat1) * Math.PI / 180;
-    const dLng = (lng2 - lng1) * Math.PI / 180;
+    const R = 6371; const dLat = (lat2 - lat1) * Math.PI / 180; const dLng = (lng2 - lng1) * Math.PI / 180;
     const a = Math.sin(dLat/2) ** 2 + Math.cos(lat1 * Math.PI/180) * Math.cos(lat2 * Math.PI/180) * Math.sin(dLng/2) ** 2;
     return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
 }
-
 function formatTime(isoString) {
-    if (!isoString) return '未知时间';
-    const date = new Date(isoString);
-    const now = new Date();
-    const diff = (now - date) / 1000;
-
-    if (diff < 60) return '刚刚';
-    if (diff < 3600) return Math.floor(diff/60) + '分钟前';
-    if (diff < 86400) return Math.floor(diff/3600) + '小时前';
-    if (diff < 604800) return Math.floor(diff/86400) + '天前';
-    return date.toLocaleDateString('zh-CN');
+    if (!isoString) return '未知时间'; const date = new Date(isoString); const now = new Date(); const diff = (now - date) / 1000;
+    if (diff < 60) return '刚刚'; if (diff < 3600) return Math.floor(diff/60) + '分钟前'; if (diff < 86400) return Math.floor(diff/3600) + '小时前';
+    if (diff < 604800) return Math.floor(diff/86400) + '天前'; return date.toLocaleDateString('zh-CN');
 }
-
-function escapeHtml(text) {
-    if (!text) return '';
-    const div = document.createElement('div');
-    div.textContent = text;
-    return div.innerHTML;
-}
-
+function escapeHtml(text) { if (!text) return ''; const div = document.createElement('div'); div.textContent = text; return div.innerHTML; }
 function showToast(message, type = '') {
-    const toast = document.getElementById('toast');
-    toast.textContent = message;
-    toast.className = 'toast ' + type;
-    setTimeout(() => toast.classList.add('show'), 10);
-    setTimeout(() => toast.classList.remove('show'), 3000);
+    const toast = document.getElementById('toast'); toast.textContent = message; toast.className = 'toast ' + type;
+    setTimeout(() => toast.classList.add('show'), 10); setTimeout(() => toast.classList.remove('show'), 3000);
 }
-
-function toggleSidebar() {
-    document.getElementById('sidebar').classList.toggle('open');
-}
-
-// ═══════════════════════════════════════════════════════════════
-//  启动
-// ═══════════════════════════════════════════════════════════════
-
+function toggleSidebar() { document.getElementById('sidebar').classList.toggle('open'); }
 window.addEventListener('load', init);
 </script>
 </body>
